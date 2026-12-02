@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolPulse — Solana Sector Rotation, Tokenized Equities &amp; Launchpad Survival Studio</title>
+  <meta name="description" content="Live Solana data-journalism dashboard, DEX/launchpad liquidity survival tracker, embeddable live chart studio, and automated daily X thread generator powered by CoinGecko API + Solana Mainnet RPC." />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="SolPulse" class="logo" />
+        <div>
+          <div class="brand-title">SolPulse <span class="edition">SOLANA ANALYTICS &amp; MEDIA DESK</span></div>
+          <div class="brand-sub">Live Sector Rotation · Tokenized Equities (xStocks) · Launchpad Survival · Embeddable Charts</div>
+        </div>
+      </div>
+      <div class="masthead-right">
+        <a class="cg-badge" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+          <span class="dot"></span> Powered by <strong>CoinGecko API</strong>
+        </a>
+        <button id="refreshBtn" class="btn btn-ink">Refresh Live Data</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Network Ticker -->
+  <section class="ticker-bar">
+    <div class="container ticker-grid" id="networkTicker">
+      <div class="tick"><span>SOL / USD</span><strong id="tSol">Loading…</strong></div>
+      <div class="tick"><span>MAINNET NON-VOTE TPS</span><strong id="tTps">—</strong></div>
+      <div class="tick"><span>LATEST SLOT</span><strong id="tSlot">—</strong></div>
+      <div class="tick"><span>TRACKED SECTOR 24H VOL</span><strong id="tVol">—</strong></div>
+      <div class="tick"><span>NEW-POOL &gt;$50K SURVIVAL</span><strong id="tSurv">—</strong></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Hero Editorial Lead -->
+    <section class="lead-section">
+      <div class="lead-kicker">LONG TAIL SOLANA DATA STORY · UPDATED LIVE FROM COINGECKO ONCHAIN + SOLANA MAINNET RPC</div>
+      <h1 id="leadHeadline">Tracking where real liquidity lives across Solana’s long tail — from tokenized U.S. equities to fresh DEX launches.</h1>
+      <p class="lead-deck">SolPulse turns live CoinGecko Onchain DEX telemetry and Solana mainnet throughput into original market insights, drop-in embeddable newsletter charts, and one-click publication-ready daily recaps.</p>
+    </section>
+
+    <!-- Editorial Insights Strip -->
+    <section class="insights-grid" id="insightsGrid">
+      <div class="insight-card">Loading live CoinGecko + Solana mainnet insights…</div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="ntab active" data-view="rotation" role="tab">1. Sector &amp; xStocks Rotation</button>
+      <button class="ntab" data-view="survival" role="tab">2. DEX &amp; Launchpad Survival</button>
+      <button class="ntab" data-view="embed" role="tab">3. Embeddable Live Chart Studio</button>
+      <button class="ntab" data-view="media" role="tab">4. Daily Recap &amp; Export Desk</button>
+    </nav>
+
+    <!-- View 1: Sector & Tokenized Equities Rotation -->
+    <section class="view active" id="view-rotation">
+      <div class="grid-2">
+        <div class="paper-card">
+          <div class="card-head">
+            <div>
+              <h2>24h DEX Volume Share by Solana Narrative</h2>
+              <p class="muted">Comparing Tokenized Equities (xStocks), DeFi, DePIN &amp; Memecoins via live CoinGecko Onchain multi-token telemetry.</p>
+            </div>
+            <span class="tag">LIVE SHARE</span>
+          </div>
+          <div id="sectorBars" class="bars-stack"></div>
+        </div>
+
+        <div class="paper-card">
+          <div class="card-head">
+            <div>
+              <h2>Capital Efficiency (24h Vol / Liquidity Reserve)</h2>
+              <p class="muted">Higher ratio indicates stronger active trading velocity per dollar locked in Solana pools.</p>
+            </div>
+            <span class="tag">TURNOVER</span>
+          </div>
+          <div id="efficiencyChart"></div>
+        </div>
+      </div>
+
+      <div class="paper-card" style="margin-top:18px;overflow-x:auto">
+        <div class="card-head">
+          <div>
+            <h2>Sector Leaders Leaderboard (xStocks · DeFi · DePIN · Memes)</h2>
+            <p class="muted">Click any asset to open its live OHLCV chart in the Embeddable Chart Studio.</p>
+          </div>
+          <div class="filter-row" id="sectorFilters">
+            <button class="pill-btn active" data-sector="all">All</button>
+            <button class="pill-btn" data-sector="rwa-stocks">xStocks (RWA)</button>
+            <button class="pill-btn" data-sector="defi-infra">DeFi</button>
+            <button class="pill-btn" data-sector="depin-ai">DePIN</button>
+            <button class="pill-btn" data-sector="memecoins">Memecoins</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Asset</th><th>Sector</th><th>Price (USD)</th><th>24h %</th><th>24h DEX Volume</th><th>Onchain Reserve</th><th>Vol / Reserve</th><th>Chart</th></tr>
+          </thead>
+          <tbody id="tokensTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 2: DEX & Launchpad Survival Study -->
+    <section class="view" id="view-survival">
+      <div class="grid-4" id="survivalKpis"></div>
+
+      <div class="grid-2" style="margin-top:18px">
+        <div class="paper-card" style="overflow-x:auto">
+          <div class="card-head">
+            <div>
+              <h2>Trending Solana Pools by DEX Venue</h2>
+              <p class="muted">Live volume concentration and &gt;$50K liquidity survival across Meteora, Raydium, PumpSwap, and Orca.</p>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Solana DEX</th><th>Pools</th><th>24h Volume</th><th>Total Reserve</th><th>&gt;$50K Survival</th><th>Vol/Liq</th></tr></thead>
+            <tbody id="dexTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="paper-card" style="overflow-x:auto">
+          <div class="card-head">
+            <div>
+              <h2>Brand-New Solana Launches (Live Cohort)</h2>
+              <p class="muted">Inspecting real-time newly deployed pools to contrast launch hype vs. actual reserve survival.</p>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Pool / DEX</th><th>Age</th><th>Reserve</th><th>24h Vol</th><th>Status</th></tr></thead>
+            <tbody id="newPoolsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Embeddable Live Chart Studio -->
+    <section class="view" id="view-embed">
+      <div class="paper-card">
+        <div class="card-head">
+          <div>
+            <h2>Embeddable Live Solana Chart Studio (For Writers, Substack &amp; Blogs)</h2>
+            <p class="muted">Generate a self-updating iframe widget backed by CoinGecko Onchain OHLCV that stays fresh long after your article publishes.</p>
+          </div>
+        </div>
+        <div class="studio-controls">
+          <div class="field">
+            <label for="embedTokenSelect">Solana Asset / Pool</label>
+            <select id="embedTokenSelect"></select>
+          </div>
+          <div class="field">
+            <label for="embedTimeframe">Timeframe</label>
+            <select id="embedTimeframe">
+              <option value="hour:1">1H Candles (48h)</option>
+              <option value="minute:15">15m Candles (12h)</option>
+              <option value="day:1">1D Candles (30d)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="embedTheme">Widget Theme</label>
+            <select id="embedTheme">
+              <option value="light">Editorial Cream (Light)</option>
+              <option value="dark">Terminal Dark</option>
+            </select>
+          </div>
+          <button id="loadEmbedBtn" class="btn btn-ink">Render Live Widget</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:18px;align-items:start">
+          <div>
+            <div class="label-sm">LIVE WIDGET PREVIEW</div>
+            <iframe id="embedPreviewFrame" class="embed-frame" title="SolPulse Live Chart Embed"></iframe>
+          </div>
+          <div>
+            <div class="label-sm">DROP-IN HTML EMBED CODE</div>
+            <textarea id="embedSnippet" class="code-box" rows="6" readonly></textarea>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+              <button id="copyEmbedBtn" class="btn btn-ink">Copy Embed HTML</button>
+              <a id="openWidgetLink" class="btn btn-outline" target="_blank" rel="noopener">Open Standalone Widget ↗</a>
+            </div>
+            <div class="note-box" style="margin-top:14px">
+              <strong>Why writers use this:</strong> Static chart screenshots go stale within hours. This lightweight iframe pulls live CoinGecko Onchain OHLCV directly on load and carries proper CoinGecko API attribution automatically.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 4: Daily Recap & Media Export Desk -->
+    <section class="view" id="view-media">
+      <div class="grid-2">
+        <div class="paper-card">
+          <div class="card-head">
+            <div>
+              <h2>Auto-Generated Daily X Thread (Grounded in Today’s Numbers)</h2>
+              <p class="muted">Every figure is derived directly from this live snapshot — copy straight into X or Typefully.</p>
+            </div>
+            <button id="copyThreadBtn" class="btn btn-ink">Copy Full Thread</button>
+          </div>
+          <div id="threadCards" class="thread-stack"></div>
+        </div>
+
+        <div class="paper-card">
+          <div class="card-head">
+            <div>
+              <h2>Shareable Data Card &amp; Markdown Newsletter Export</h2>
+              <p class="muted">Download a crisp 1200×675 PNG infographic card or export the complete brief as Markdown / JSON.</p>
+            </div>
+          </div>
+          <canvas id="shareCardCanvas" width="1200" height="675" class="share-canvas"></canvas>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+            <button id="downloadPngBtn" class="btn btn-ink">Download 1200×675 PNG Card</button>
+            <button id="downloadMdBtn" class="btn btn-outline">Download Markdown Brief</button>
+            <button id="downloadJsonBtn" class="btn btn-outline">Export Raw Snapshot JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Provenance Trail -->
+    <details class="provenance" id="provenanceBox">
+      <summary>Live Data Provenance Trail (CoinGecko API + Solana Mainnet RPC)</summary>
+      <ul id="provenanceList"></ul>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>SolPulse</strong> · Long Tail Solana Hackathon (Analytics, Data &amp; Media Track) · <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Market &amp; Onchain DEX data powered by CoinGecko API</a></div>
+      <div class="mono muted">Live Solana Mainnet RPC · Zero-Dependency Node.js + Static Browser Mode</div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+

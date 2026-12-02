@@ -1,0 +1,25 @@
+{
+  "name": "solpulse-analytics",
+  "version": "1.0.0",
+  "description": "SolPulse — Live Solana Sector & Tokenized Stocks Rotation, DEX/Launchpad Survival Analytics, Embeddable Live Chart Studio & Auto-Editorial Generator powered by CoinGecko API + Solana Mainnet RPC",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "brief": "node --env-file-if-exists=.env src/brief.mjs",
+    "test": "node --test test/analytics.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "analytics",
+    "tokenized-stocks",
+    "rwa",
+    "defi",
+    "embeddable-charts",
+    "data-journalism"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

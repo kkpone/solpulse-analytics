@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolPulse Live Chart Embed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, sans-serif; padding: 16px; }
+    body.light { background: #faf8f4; color: #14181f; }
+    body.dark { background: #0e141b; color: #eef4fa; }
+    .card { border-radius: 12px; padding: 16px; border: 1px solid rgba(128,128,128,0.25); }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .sym { font-size: 18px; font-weight: 800; }
+    .price { font: 700 22px/1 "JetBrains Mono", monospace; }
+    .chg { font: 700 12px/1 "JetBrains Mono", monospace; padding: 4px 8px; border-radius: 999px; }
+    .pos { background: rgba(21,128,61,0.14); color: #16a34a; }
+    .neg { background: rgba(220,38,38,0.14); color: #ef4444; }
+    svg { width: 100%; height: 170px; display: block; margin: 12px 0 8px; }
+    .foot { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; opacity: 0.72; flex-wrap: wrap; }
+    a { color: inherit; }
+  </style>
+</head>
+<body class="light">
+  <div class="card">
+    <div class="top">
+      <div><span class="sym" id="wTitle">Loading…</span> <span id="wSub" style="font-size:12px;opacity:.68"></span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="price" id="wPrice">—</span><span class="chg" id="wChg"></span></div>
+    </div>
+    <svg id="wSvg" viewBox="0 0 600 170" preserveAspectRatio="none"></svg>
+    <div class="foot">
+      <span id="wRange">Live Solana OHLCV</span>
+      <span>Powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · SolPulse</span>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const pool = q.get("pool") || "8w8dE9gV5nG6v3R2N4rK4A3W8c6t2B4H6k2Q2g8A2w9Z";
+    const symbol = q.get("symbol") || "NVDAx / USDC";
+    const tf = q.get("timeframe") || "hour";
+    const agg = q.get("aggregate") || "1";
+    const theme = q.get("theme") === "dark" ? "dark" : "light";
+    document.body.className = theme;
+    document.getElementById("wTitle").textContent = symbol;
+    document.getElementById("wSub").textContent = `(${agg}${tf[0]} Solana DEX)`;
+
+    async function load() {
+      let candles = [];
+      try {
+        const local = await fetch(`./api/chart?pool=${encodeURIComponent(pool)}&timeframe=${tf}&aggregate=${agg}&limit=48`);
+        if (local.ok) { const j = await local.json(); candles = j.candles || []; }
+      } catch {}
+      if (!candles.length) {
+        const direct = await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${encodeURIComponent(pool)}/ohlcv/${tf}?aggregate=${agg}&limit=48`);
+        const j = await direct.json();
+        candles = (j?.data?.attributes?.ohlcv_list || []).map(([ts,o,h,l,c,v]) => ({ timestamp: ts*1000, open:+o, high:+h, low:+l, close:+c, volumeUsd:+v })).reverse();
+      }
+      if (candles.length < 2) { document.getElementById("wRange").textContent = "No OHLCV data available"; return; }
+      const first = candles[0].close, last = candles[candles.length - 1].close;
+      const pct = ((last - first) / first) * 100;
+      const min = Math.min(...candles.map(c => c.low)), max = Math.max(...candles.map(c => c.high));
+      const span = max - min || 1;
+      const fmt = (v) => v >= 1 ? "$" + v.toFixed(2) : v >= 0.001 ? "$" + v.toFixed(5) : "$" + v.toExponential(2);
+      document.getElementById("wPrice").textContent = fmt(last);
+      const chgEl = document.getElementById("wChg");
+      chgEl.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+      chgEl.className = "chg " + (pct >= 0 ? "pos" : "neg");
+      document.getElementById("wRange").textContent = `Range: ${fmt(min)} – ${fmt(max)} · ${candles.length} candles`;
+
+      const w = 600, h = 170, pad = 10;
+      const pts = candles.map((c, i) => {
+        const x = pad + (i / (candles.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((c.close - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const stroke = pct >= 0 ? "#16a34a" : "#ef4444";
+      const fill = pct >= 0 ? "rgba(22,163,74,0.14)" : "rgba(239,68,68,0.14)";
+      const area = `${pad},${h - pad} ${pts.join(" ")} ${w - pad},${h - pad}`;
+      document.getElementById("wSvg").innerHTML = `
+        <polygon points="${area}" fill="${fill}" />
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round" />
+      `;
+    }
+    load();
+  </script>
+</body>
+</html>
+
